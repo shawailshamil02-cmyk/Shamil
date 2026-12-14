@@ -1,0 +1,324 @@
+{
+  "entities": {
+    "UserPublic": {
+      "title": "UserPublic",
+      "description": "Public display profile for a ZOM marketplace member without sensitive PII.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "role": { "type": "string", "enum": ["customer", "merchant", "driver", "admin"] },
+        "username": { "type": "string", "minLength": 2, "maxLength": 40, "pattern": "^[a-zA-Z0-9_\\.\\-]+$" },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "location": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "avatarUrl": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["active", "pending", "blocked"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "role", "username", "fullName", "location", "status", "createdAt", "updatedAt"]
+    },
+    "UserPrivate": {
+      "title": "UserPrivate",
+      "description": "Isolated PII document for user phone and email.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "phone": { "type": "string", "minLength": 9, "maxLength": 20 },
+        "email": { "type": "string", "format": "email", "maxLength": 150 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "phone", "updatedAt"]
+    },
+    "Merchant": {
+      "title": "Merchant",
+      "description": "Public ZOM storefront card for a verified or pending merchant.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "businessName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "businessType": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "location": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "lipaNumber": { "type": "string", "minLength": 4, "maxLength": 30 },
+        "businessPhone": { "type": "string", "minLength": 9, "maxLength": 20 },
+        "featuredByAdmin": { "type": "boolean" },
+        "billingLocked": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["pending", "approved", "blocked"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "businessName", "businessType", "location", "lipaNumber", "businessPhone", "status", "createdAt", "updatedAt"]
+    },
+    "MerchantKyc": {
+      "title": "MerchantKyc",
+      "description": "Confidential merchant verification records (NIDA, TIN/Z-Number, Email).",
+      "type": "object",
+      "properties": {
+        "merchantId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "email": { "type": "string", "format": "email", "maxLength": 150 },
+        "tinOrZNumber": { "type": "string", "minLength": 3, "maxLength": 60 },
+        "nidaNumber": { "type": "string", "minLength": 6, "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["merchantId", "ownerId", "fullName", "email", "tinOrZNumber", "nidaNumber", "createdAt", "updatedAt"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Marketplace product listed by an approved merchant.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "merchantId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "category": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "description": { "type": "string", "minLength": 2, "maxLength": 1000 },
+        "sizeType": { "type": "string", "enum": ["mm", "urefu", "uzito", "kiatu", "kawaida"] },
+        "sizeValue": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "priceTzs": { "type": "number" },
+        "imageUrl": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "merchantId", "ownerId", "name", "category", "description", "sizeType", "sizeValue", "priceTzs", "imageUrl", "active", "createdAt", "updatedAt"]
+    },
+    "MerchantProfit": {
+      "title": "MerchantProfit",
+      "description": "Confidential merchant profit margin and expected timeframe per product.",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "profitTzs": { "type": "number" },
+        "profitPeriod": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["productId", "ownerId", "profitTzs", "profitPeriod", "updatedAt"]
+    },
+    "ProductVideo": {
+      "title": "ProductVideo",
+      "description": "Short promotional product video linked directly to a purchasable product.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "merchantId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "videoUrl": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "posterUrl": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "merchantId", "ownerId", "productId", "title", "videoUrl", "posterUrl", "createdAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer purchase order with Lipa Namba payment confirmation, receipt, ETA, and delivery status.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "merchantId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "merchantOwnerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "quantity": { "type": "number" },
+        "totalTzs": { "type": "number" },
+        "lipaNumber": { "type": "string", "minLength": 4, "maxLength": 30 },
+        "merchantPhone": { "type": "string", "minLength": 9, "maxLength": 20 },
+        "paymentStatus": { "type": "string", "enum": ["pending_payment", "paid_confirmed"] },
+        "deliveryStatus": { "type": "string", "enum": ["preparing", "on_the_way", "delivered"] },
+        "deliveryEta": { "type": "string", "maxLength": 80 },
+        "receiptNumber": { "type": "string", "minLength": 3, "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "customerId", "merchantId", "merchantOwnerId", "productId", "productName", "quantity", "totalTzs", "lipaNumber", "merchantPhone", "paymentStatus", "deliveryStatus", "receiptNumber", "createdAt", "updatedAt"]
+    },
+    "Delivery": {
+      "title": "Delivery",
+      "description": "Bodaboda, Bajaji, or Guta delivery dispatch with fare negotiation and live milestones.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderId": { "type": "string", "maxLength": 128 },
+        "requesterId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "merchantOwnerId": { "type": "string", "maxLength": 128 },
+        "driverId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "vehicleType": { "type": "string", "enum": ["bodaboda", "bajaji", "guta"] },
+        "pickupLocation": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "dropoffLocation": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "cargoType": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "status": { "type": "string", "enum": ["requested", "driver_priced", "customer_countered", "accepted", "picked_up", "delivered", "cancelled"] },
+        "agreedFeeTzs": { "type": "number" },
+        "driverPaid": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "requesterId", "customerId", "driverId", "vehicleType", "pickupLocation", "dropoffLocation", "cargoType", "status", "driverPaid", "createdAt", "updatedAt"]
+    },
+    "PromoAd": {
+      "title": "PromoAd",
+      "description": "Admin-managed homepage slide photos, product video ads, or external service links.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": { "type": "string", "enum": ["slide_image", "video_ad", "external_link"] },
+        "title": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "mediaUrl": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "linkedProductId": { "type": "string", "maxLength": 128 },
+        "externalUrl": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "type", "title", "mediaUrl", "createdAt"]
+    },
+    "ChatRoom": {
+      "title": "ChatRoom",
+      "description": "Chat room metadata for Public ZOM group, Merchants-only group, or 1-to-1 direct chats.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": { "type": "string", "enum": ["public_zom", "merchants_only", "direct"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "participants": { "type": "array", "description": "Bounded participant UIDs for direct chats (max 2)." },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "type", "title", "createdAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Real-time chat message supporting text, voice notes, images, videos, replies, pins, and emoji reactions.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "roomId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "senderRole": { "type": "string", "enum": ["customer", "merchant", "driver", "admin"] },
+        "text": { "type": "string", "maxLength": 2000 },
+        "mediaType": { "type": "string", "enum": ["none", "image", "video", "voice"] },
+        "mediaUrl": { "type": "string", "maxLength": 500 },
+        "replyToId": { "type": "string", "maxLength": 128 },
+        "pinned": { "type": "boolean" },
+        "deleted": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "roomId", "senderId", "senderName", "senderRole", "text", "mediaType", "pinned", "deleted", "createdAt"]
+    },
+    "Report": {
+      "title": "Report",
+      "description": "Customer complaint/report submitted to Admin regarding a merchant.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reporterId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "merchantId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reason": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "details": { "type": "string", "minLength": 5, "maxLength": 1500 },
+        "status": { "type": "string", "enum": ["open", "resolved"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "reporterId", "merchantId", "reason", "details", "status", "createdAt", "updatedAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "In-app and outside-app notification and SMS alert item for a user.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "channel": { "type": "string", "enum": ["notification", "sms"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "body": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "targetTab": { "type": "string", "maxLength": 40 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "channel", "title", "body", "read", "createdAt"]
+    },
+    "LiveSession": {
+      "title": "LiveSession",
+      "description": "Admin-initiated Live stream session (device camera or external stream URL) visible to all ZOM users.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "hostId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "mode": { "type": "string", "enum": ["device", "link"] },
+        "externalUrl": { "type": "string", "maxLength": 500 },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "hostId", "title", "active", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserPublic" },
+      "description": "Public user profile document"
+    },
+    "/users/{userId}/private/info": {
+      "schema": { "$ref": "#/entities/UserPrivate" },
+      "description": "Private PII document isolated to user and Admin"
+    },
+    "/merchants/{merchantId}": {
+      "schema": { "$ref": "#/entities/Merchant" },
+      "description": "Merchant storefront profile"
+    },
+    "/merchant_kyc/{merchantId}": {
+      "schema": { "$ref": "#/entities/MerchantKyc" },
+      "description": "Merchant confidential KYC documents"
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Marketplace product catalog"
+    },
+    "/merchant_profits/{productId}": {
+      "schema": { "$ref": "#/entities/MerchantProfit" },
+      "description": "Private merchant profit tracking per product"
+    },
+    "/videos/{videoId}": {
+      "schema": { "$ref": "#/entities/ProductVideo" },
+      "description": "Product promotional videos"
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Marketplace orders and receipts"
+    },
+    "/deliveries/{deliveryId}": {
+      "schema": { "$ref": "#/entities/Delivery" },
+      "description": "Delivery dispatch & fare negotiation"
+    },
+    "/promo_ads/{adId}": {
+      "schema": { "$ref": "#/entities/PromoAd" },
+      "description": "Admin homepage promo slides and ads"
+    },
+    "/chats/{roomId}": {
+      "schema": { "$ref": "#/entities/ChatRoom" },
+      "description": "Chat room header"
+    },
+    "/chats/{roomId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Messages within a chat room"
+    },
+    "/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/Report" },
+      "description": "Customer reports against merchants"
+    },
+    "/notifications/{notifId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "Notifications and SMS inbox"
+    },
+    "/live_sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/LiveSession" },
+      "description": "Admin live broadcast sessions"
+    }
+  }
+}

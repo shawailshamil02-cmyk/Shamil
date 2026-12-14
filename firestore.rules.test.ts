@@ -1,0 +1,101 @@
+/**
+ * Security Rules Verification Spec for Zanzibar Online Market (ZOM)
+ * Documents Dirty Dozen adversarial test payloads expected to fail with PERMISSION_DENIED.
+ */
+
+export const dirtyDozenSecurityCases = [
+  {
+    name: '1. Privilege Escalation on User Create',
+    path: 'users/attacker_uid',
+    operation: 'create',
+    auth: { uid: 'attacker_uid', email_verified: true },
+    payload: { uid: 'attacker_uid', role: 'admin', status: 'active' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '2. Merchant Self-Approval on Create',
+    path: 'merchants/m_fake',
+    operation: 'create',
+    auth: { uid: 'merchant_uid', email_verified: true },
+    payload: { id: 'm_fake', ownerId: 'merchant_uid', status: 'approved' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '3. Unverified Email Write',
+    path: 'orders/ord_1',
+    operation: 'create',
+    auth: { uid: 'cust_uid', email_verified: false },
+    payload: { id: 'ord_1', customerId: 'cust_uid' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '4. Shadow Field Injection on Product Update',
+    path: 'products/prod_1',
+    operation: 'update',
+    auth: { uid: 'merchant_uid', email_verified: true },
+    payload: { name: 'Karafuu', adminFeatured: true },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '5. Owner Spoofing on Product Create',
+    path: 'products/prod_2',
+    operation: 'create',
+    auth: { uid: 'attacker_uid', email_verified: true },
+    payload: { id: 'prod_2', ownerId: 'victim_uid', merchantId: 'm_victim' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '6. Cross-User KYC PII Read',
+    path: 'merchant_kyc/m_victim',
+    operation: 'get',
+    auth: { uid: 'customer_uid', email_verified: true },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '7. Merchant Profit Margin Read by Customer',
+    path: 'merchant_profits/prod_1',
+    operation: 'get',
+    auth: { uid: 'customer_uid', email_verified: true },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '8. Customer Self-Confirming Payment',
+    path: 'orders/ord_1',
+    operation: 'update',
+    auth: { uid: 'cust_uid', email_verified: true },
+    payload: { paymentStatus: 'paid_confirmed' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '9. Post-Delivery Terminal Order Mutation',
+    path: 'orders/ord_delivered',
+    operation: 'update',
+    auth: { uid: 'merchant_uid', email_verified: true },
+    payload: { deliveryEta: 'Tomorrow' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '10. Customer Accessing Merchants-Only Chat',
+    path: 'chats/merchants_only/messages/msg_1',
+    operation: 'create',
+    auth: { uid: 'cust_uid', email_verified: true },
+    payload: { id: 'msg_1', roomId: 'merchants_only', senderId: 'cust_uid', senderRole: 'customer' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '11. Non-Admin Starting Live Session',
+    path: 'live_sessions/live_1',
+    operation: 'create',
+    auth: { uid: 'merchant_uid', email_verified: true },
+    payload: { id: 'live_1', hostId: 'merchant_uid', active: true },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '12. Oversized Document ID Poisoning',
+    path: `products/${'a'.repeat(300)}`,
+    operation: 'create',
+    auth: { uid: 'merchant_uid', email_verified: true },
+    payload: { id: 'a'.repeat(300) },
+    expected: 'PERMISSION_DENIED',
+  },
+];

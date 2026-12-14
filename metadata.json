@@ -1,0 +1,6 @@
+{
+  "name": "Zanzibar Online Market (ZOM)",
+  "description": "Soko la mtandaoni la Zanzibar linalounganisha Admin, Wafanyabiashara waliothibitishwa, na Wateja — likiwa na bidhaa, video za bidhaa, oda na risiti, chating za moja kwa moja, simu za sauti/video, na matangazo ya Live.",
+  "requestFramePermissions": ["camera", "microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
